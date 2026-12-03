@@ -43,14 +43,28 @@
 
 /* Variants */
 .primary {
-  background: var(--accent);
-  color: var(--surface);
-  border-color: var(--accent);
+  background: #25243A;
+  color: #F4EDE2;
+  border-color: #25243A;
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: #E66B4E;
+  border-color: #E66B4E;
+  color: #FCF9F4;
+}
+
+[data-theme='dark'] .primary {
+  background: #E66B4E;
+  color: #181728;
+  border-color: #E66B4E;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .primary:hover:not(:disabled) {
+  background: #8496D8;
+  border-color: #8496D8;
+  color: #181728;
 }
 
 .secondary {
@@ -76,13 +90,13 @@
 
 .danger {
   background: var(--danger);
-  color: var(--surface);
+  color: #FCF9F4;
   border-color: var(--danger);
 }
 
 .danger:hover:not(:disabled) {
-  background: #8B1E1E;
-  border-color: #8B1E1E;
+  background: #9E2E22;
+  border-color: #9E2E22;
 }
 
 /* Loading state */

@@ -75,10 +75,10 @@ export default function ActivityTracker() {
   const getHeatBg = (count: number) => {
     if (count === 0) return 'var(--surface-subtle)';
     const ratio = count / maxCount;
-    if (ratio < 0.25) return 'rgba(15, 92, 77, 0.22)';
-    if (ratio < 0.5) return 'rgba(15, 92, 77, 0.45)';
-    if (ratio < 0.75) return 'rgba(15, 92, 77, 0.7)';
-    return 'var(--accent)';
+    if (ratio < 0.25) return 'rgba(132, 150, 216, 0.22)';
+    if (ratio < 0.5) return 'rgba(132, 150, 216, 0.48)';
+    if (ratio < 0.75) return 'rgba(197, 180, 216, 0.78)';
+    return '#E66B4E';
   };
 
   return (

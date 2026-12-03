@@ -1,0 +1,170 @@
+.simShell {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: var(--radius-xl);
+  background: var(--ivory-card);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-floating);
+}
+
+.simCol {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fieldLabel {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.amountInput {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.amountInput:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.slabPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.slabBtn {
+  flex: 1 1 64px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.slabBtn:hover {
+  border-color: var(--accent);
+}
+
+.slabBtnActive {
+  background: #25243a;
+  border-color: #25243a;
+  color: #f4ede2;
+}
+
+[data-theme='dark'] .slabBtnActive {
+  background: #e66b4e;
+  border-color: #e66b4e;
+  color: #181728;
+}
+
+.toggleRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.toggleChip {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.toggleChipActive {
+  background: rgba(132, 150, 216, 0.2);
+  border-color: #8496d8;
+  color: #25243a;
+}
+
+[data-theme='dark'] .toggleChipActive {
+  color: #c5b4d8;
+}
+
+.receiptCard {
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at top right, #312f4c 0%, #25243a 68%, #1a192b 100%);
+  color: #f4ede2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  border: 1px solid rgba(197, 180, 216, 0.28);
+}
+
+.receiptTotal {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.splitTrack {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+  display: flex;
+}
+
+.receiptRows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+.receiptRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  color: rgba(246, 243, 236, 0.85);
+}
+
+.receiptRow strong {
+  font-family: var(--font-mono);
+  color: #ffffff;
+}
+
+@media (max-width: 860px) {
+  .simShell {
+    grid-template-columns: 1fr;
+  }
+}

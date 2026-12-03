@@ -181,6 +181,41 @@
   gap: 8px;
 }
 
+/* ─── Private Vault Glass & Upload Polish ──── */
+.dropzone {
+  background: var(--ivory-card);
+  backdrop-filter: blur(12px);
+  border: 2px dashed var(--glass-border);
+  border-radius: var(--radius-xl);
+  transition: border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+}
+
+.dropzone:hover,
+.dropzoneActive {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-2px);
+}
+
+.docCard {
+  background: var(--ivory-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.docCard:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 @media (max-width: 768px) {
   .documents {
     padding: var(--space-2);

@@ -1,7 +1,9 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 19, 15, 0.5);
+  background: rgba(37, 36, 58, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9,16 +11,16 @@
   z-index: var(--z-modal);
 }
 
-[data-theme="dark"] .overlay {
-  background: rgba(0, 0, 0, 0.7);
+[data-theme='dark'] .overlay {
+  background: rgba(18, 17, 30, 0.78);
 }
 
 .content {
   background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-popover);
-  max-width: 90vw;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-floating);
+  max-width: 92vw;
   max-height: 90vh;
   overflow: auto;
   position: relative;
@@ -55,20 +57,21 @@
 
 .closeButton {
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   color: var(--muted);
   cursor: pointer;
-  padding: 4px;
+  padding: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   transition: all var(--transition-fast);
 }
 
 .closeButton:hover {
-  background: var(--rule);
-  color: var(--ink);
+  background: var(--accent-soft);
+  border-color: var(--glass-border);
+  color: var(--accent);
 }
 
 .body {

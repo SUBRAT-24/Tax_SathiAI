@@ -276,11 +276,12 @@
   border-bottom: 1px solid var(--rule);
   cursor: pointer;
   border-radius: var(--radius);
-  transition: background var(--transition-fast);
+  transition: background var(--transition-fast), transform var(--transition-fast);
 }
 
 .recentItem:hover {
-  background: var(--surface-subtle);
+  background: var(--accent-soft);
+  transform: translateX(3px);
 }
 
 .recentItem:last-child {
@@ -299,6 +300,44 @@
   font-size: var(--text-xs);
   color: var(--muted);
   flex-shrink: 0;
+}
+
+/* ─── Luxury Ledger Dashboard Polish ───────── */
+.statCard {
+  background: var(--ivory-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.statCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-floating);
+}
+
+.statIcon {
+  background: linear-gradient(135deg, rgba(132, 150, 216, 0.22), rgba(197, 180, 216, 0.24));
+  color: var(--ink);
+  border: 1px solid var(--glass-border);
+}
+
+.sectionCard,
+.recent {
+  background: var(--ivory-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+}
+
+.deadlineItem {
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.deadlineItem:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
 }
 
 @media (max-width: 980px) {

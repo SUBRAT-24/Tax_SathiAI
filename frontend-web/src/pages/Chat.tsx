@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
@@ -23,7 +23,15 @@ import {
   Sparkles,
   ShieldCheck,
   Wrench,
+  Paperclip,
+  FileText,
+  FileCheck2,
+  X,
+  Loader2,
+  AlertTriangle,
 } from 'lucide-react';
+import axios from 'axios';
+import api from '../utils/api';
 import type { RootState, AppDispatch } from '../store/store';
 import {
   sendQuery,
@@ -38,6 +46,7 @@ import {
   fetchBookmarks,
   fetchSuggestions,
   type Source,
+  type AttachedDocumentMeta,
 } from '../store/chatSlice';
 import { Button, Skeleton } from '../components/ui';
 import { pageVariants } from '../animations/variants';
@@ -69,11 +78,35 @@ function CitationItem({ src }: { src: Source }) {
         </span>
       </div>
       {expanded && src.text_preview && (
-        <div className={styles.citationPreview}>{src.text_preview}</div>
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.2 }}
+          className={styles.citationPreview}
+        >
+          {src.text_preview}
+        </motion.div>
       )}
     </button>
   );
 }
+
+interface AttachedDocState {
+  localId: number;
+  filename: string;
+  fileSize: number;
+  status: 'uploading' | 'ready' | 'error';
+  docId?: number;
+  chunksCount?: number;
+  ocrUsed?: boolean;
+  error?: string;
+}
+
+const formatFileSize = (bytes: number): string => {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+};
 
 export default function Chat() {
   const [input, setInput] = useState('');
@@ -83,9 +116,15 @@ export default function Chat() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [attachedDoc, setAttachedDoc] = useState<AttachedDocState | null>(null);
+  const [dragOverComposer, setDragOverComposer] = useState(false);
+  const [awaitingAttachSend, setAwaitingAttachSend] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadSeqRef = useRef(0);
+  const uploadPromiseRef = useRef<Promise<AttachedDocState | null> | null>(null);
   const dispatch = useDispatch<AppDispatch>();
   const {
     sessions,
@@ -115,16 +154,163 @@ export default function Chat() {
     }
   }, [input]);
 
-  const sendText = async (text: string) => {
-    const query = text.trim();
-    if (!query || query.length < 3 || loading) {
-      if (query.length > 0 && query.length < 3) {
-        toast.error('Please enter at least 3 characters');
+  const uploadAndAttachFile = (file: File): Promise<AttachedDocState | null> => {
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      toast.error('Only PDF documents are supported for statutory indexing');
+      return Promise.resolve(null);
+    }
+    if (file.size === 0) {
+      toast.error('The selected PDF file is empty');
+      return Promise.resolve(null);
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('PDF file size must be under 10 MB');
+      return Promise.resolve(null);
+    }
+
+    const seq = ++uploadSeqRef.current;
+    const pendingState: AttachedDocState = {
+      localId: seq,
+      filename: file.name,
+      fileSize: file.size,
+      status: 'uploading',
+    };
+    setAttachedDoc(pendingState);
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const task = (async (): Promise<AttachedDocState | null> => {
+      try {
+        const { data } = await api.post('/documents/upload', formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        if (uploadSeqRef.current !== seq) return null;
+
+        const uploaded = data?.data as
+          | {
+              id?: number;
+              filename?: string;
+              status?: string;
+              chunks_count?: number;
+              ocr_used?: boolean;
+            }
+          | undefined;
+
+        if (uploaded?.status === 'failed') {
+          const failedState: AttachedDocState = {
+            ...pendingState,
+            status: 'error',
+            error: 'No readable text extracted from this PDF',
+          };
+          setAttachedDoc(failedState);
+          toast.error('Could not extract text from the uploaded PDF');
+          return failedState;
+        }
+
+        const readyState: AttachedDocState = {
+          localId: seq,
+          filename: uploaded?.filename || file.name,
+          fileSize: file.size,
+          status: 'ready',
+          docId: uploaded?.id,
+          chunksCount: uploaded?.chunks_count,
+          ocrUsed: uploaded?.ocr_used,
+        };
+        setAttachedDoc(readyState);
+        toast.success(
+          `"${readyState.filename}" indexed (${readyState.chunksCount ?? 0} chunks) — ready to answer`
+        );
+        textareaRef.current?.focus();
+        return readyState;
+      } catch (err: unknown) {
+        if (uploadSeqRef.current !== seq) return null;
+        let errorMsg = 'Document upload failed';
+        if (axios.isAxiosError(err)) {
+          const detail = (err.response?.data as { detail?: string; message?: string } | undefined)
+            ?.detail;
+          const msg = (err.response?.data as { detail?: string; message?: string } | undefined)
+            ?.message;
+          errorMsg = detail || msg || errorMsg;
+        } else if (err instanceof Error && err.message) {
+          errorMsg = err.message;
+        }
+        const errorState: AttachedDocState = {
+          ...pendingState,
+          status: 'error',
+          error: errorMsg,
+        };
+        setAttachedDoc(errorState);
+        toast.error(errorMsg);
+        return errorState;
+      } finally {
+        if (fileInputRef.current) fileInputRef.current.value = '';
       }
+    })();
+
+    uploadPromiseRef.current = task;
+    return task;
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) void uploadAndAttachFile(file);
+  };
+
+  const handleRemoveAttachment = () => {
+    uploadSeqRef.current += 1;
+    uploadPromiseRef.current = null;
+    setAttachedDoc(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const sendText = async (text: string) => {
+    if (loading || awaitingAttachSend) return;
+
+    const trimmedInput = text.trim();
+    if (trimmedInput.length > 0 && trimmedInput.length < 3) {
+      toast.error('Please enter at least 3 characters');
       return;
     }
+
+    let activeDoc = attachedDoc;
+    if (activeDoc?.status === 'uploading' && uploadPromiseRef.current) {
+      setAwaitingAttachSend(true);
+      activeDoc = await uploadPromiseRef.current;
+      setAwaitingAttachSend(false);
+    }
+
+    if (activeDoc?.status === 'error') {
+      toast.error('Please dismiss or replace the failed PDF before sending');
+      return;
+    }
+
+    const readyDoc = activeDoc?.status === 'ready' ? activeDoc : null;
+    const query =
+      trimmedInput ||
+      (readyDoc
+        ? `Analyze the uploaded document "${readyDoc.filename}" and summarize key GST statutory provisions, amounts, compliance dates, and required actions.`
+        : '');
+
+    if (!query || query.length < 3) return;
+
+    const attachmentMeta: AttachedDocumentMeta | undefined = readyDoc
+      ? {
+          id: readyDoc.docId,
+          filename: readyDoc.filename,
+          chunks_count: readyDoc.chunksCount,
+          ocr_used: readyDoc.ocrUsed,
+        }
+      : undefined;
+
     setInput('');
-    dispatch(addUserMessage(query));
+    if (readyDoc) {
+      uploadSeqRef.current += 1;
+      uploadPromiseRef.current = null;
+      setAttachedDoc(null);
+    }
+
+    dispatch(addUserMessage({ content: query, attachment: attachmentMeta }));
     const res = await dispatch(sendQuery({ query, sessionId: currentSessionId || undefined }));
     if (sendQuery.fulfilled.match(res)) {
       dispatch(fetchSessions());
@@ -418,17 +604,34 @@ export default function Chat() {
               </div>
             ) : (
               <>
-                {messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`${styles.message} ${
-                      msg.role === 'user' ? styles.messageUser : styles.messageAssistant
-                    }`}
-                  >
-                    {msg.role === 'user' ? (
-                      <p>{msg.content}</p>
-                    ) : (
-                      <>
+                <AnimatePresence initial={false}>
+                  {messages.map((msg) => (
+                    <motion.div
+                      key={msg.id}
+                      initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className={`${styles.message} ${
+                        msg.role === 'user' ? styles.messageUser : styles.messageAssistant
+                      }`}
+                    >
+                      {msg.role === 'user' ? (
+                        <>
+                          {msg.attachment && (
+                            <div className={styles.messageAttachment}>
+                              <FileText size={13} />
+                              <span>{msg.attachment.filename}</span>
+                              {typeof msg.attachment.chunks_count === 'number' && (
+                                <span className={styles.messageAttachmentMeta}>
+                                  · {msg.attachment.chunks_count} chunks
+                                </span>
+                              )}
+                            </div>
+                          )}
+                          <p>{msg.content}</p>
+                        </>
+                      ) : (
+                        <>
                         {(msg.confidence_score !== undefined || msg.intent_tag || msg.response_time_ms) && (
                           <div className={styles.assistantMeta}>
                             {typeof msg.confidence_score === 'number' && (
@@ -508,11 +711,16 @@ export default function Chat() {
                         </div>
                       </>
                     )}
-                  </div>
-                ))}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
 
                 {loading && (
-                  <div className={`${styles.message} ${styles.messageAssistant}`}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className={`${styles.message} ${styles.messageAssistant}`}
+                  >
                     <div className={styles.typing}>
                       <div className={styles.typingDots}>
                         <span />
@@ -521,7 +729,7 @@ export default function Chat() {
                       </div>
                       <span>Retrieving CBIC statutes &amp; verifying citations...</span>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
                 <div ref={messagesEndRef} />
               </>
@@ -545,25 +753,169 @@ export default function Chat() {
           </div>
         )}
 
-        <div className={styles.inputOuter}>
+        <div
+          className={`${styles.inputOuter} ${dragOverComposer ? styles.inputOuterDrag : ''}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            if (!dragOverComposer) setDragOverComposer(true);
+          }}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setDragOverComposer(false);
+            }
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOverComposer(false);
+            const file = e.dataTransfer.files?.[0];
+            if (file) void uploadAndAttachFile(file);
+          }}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,application/pdf"
+            onChange={handleFileChange}
+            style={{ display: 'none' }}
+            aria-label="Upload PDF document"
+          />
+
+          {(attachedDoc || dragOverComposer) && (
+            <div className={styles.attachmentTray}>
+              {dragOverComposer && (
+                <div className={styles.dragHintBanner}>
+                  Drop PDF notice, return, or invoice here to index and query
+                </div>
+              )}
+
+              {attachedDoc && (
+                <div className={styles.attachmentRow}>
+                  <div
+                    className={`${styles.attachmentChip} ${
+                      attachedDoc.status === 'ready'
+                        ? styles.attachmentChipReady
+                        : attachedDoc.status === 'error'
+                        ? styles.attachmentChipError
+                        : styles.attachmentChipUploading
+                    }`}
+                  >
+                    {attachedDoc.status === 'uploading' ? (
+                      <Loader2 size={15} className={styles.spinIcon} />
+                    ) : attachedDoc.status === 'ready' ? (
+                      <FileCheck2 size={15} />
+                    ) : (
+                      <AlertTriangle size={15} />
+                    )}
+
+                    <span className={styles.attachmentName} title={attachedDoc.filename}>
+                      {attachedDoc.filename}
+                    </span>
+
+                    <span className={styles.attachmentMeta}>
+                      {attachedDoc.status === 'uploading'
+                        ? `Uploading & indexing (${formatFileSize(attachedDoc.fileSize)})...`
+                        : attachedDoc.status === 'ready'
+                        ? `Indexed · ${attachedDoc.chunksCount ?? 0} chunks`
+                        : attachedDoc.error || 'Upload failed'}
+                    </span>
+
+                    {attachedDoc.ocrUsed && attachedDoc.status === 'ready' && (
+                      <span className={styles.attachmentOcrBadge}>OCR</span>
+                    )}
+
+                    <button
+                      type="button"
+                      className={styles.attachmentRemoveBtn}
+                      onClick={handleRemoveAttachment}
+                      aria-label="Remove attached document"
+                      title="Remove attachment"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+
+                  {attachedDoc.status === 'ready' && !input.trim() && !loading && !awaitingAttachSend && (
+                    <div className={styles.attachmentQuickActions}>
+                      <button
+                        type="button"
+                        className={styles.attachmentPromptChip}
+                        onClick={() =>
+                          sendText(
+                            `Summarize key GST findings and statutory sections in "${attachedDoc.filename}".`
+                          )
+                        }
+                      >
+                        Summarize PDF
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.attachmentPromptChip}
+                        onClick={() =>
+                          sendText(
+                            `Extract tax demand amounts, penalties, and compliance due dates from "${attachedDoc.filename}".`
+                          )
+                        }
+                      >
+                        Extract demand &amp; deadlines
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className={styles.inputContainer}>
+            <button
+              type="button"
+              className={`${styles.attachBtn} ${
+                attachedDoc?.status === 'ready' ? styles.attachBtnActive : ''
+              }`}
+              onClick={() => fileInputRef.current?.click()}
+              disabled={loading || awaitingAttachSend || attachedDoc?.status === 'uploading'}
+              aria-label="Attach PDF document"
+              title="Attach PDF document (GST notice, return, invoice — max 10 MB, 20 pages)"
+            >
+              {attachedDoc?.status === 'uploading' ? (
+                <Loader2 size={17} className={styles.spinIcon} />
+              ) : (
+                <Paperclip size={17} strokeWidth={1.85} />
+              )}
+              <span className={styles.attachLabel}>
+                {attachedDoc?.status === 'uploading' ? 'Indexing...' : 'Attach'}
+              </span>
+            </button>
+
             <textarea
               ref={textareaRef}
               className={styles.textarea}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about ITC rules, HSN/SAC rates, return due dates, or uploaded notices..."
+              placeholder={
+                attachedDoc?.status === 'ready'
+                  ? `Ask about ${attachedDoc.filename} (or press Send to summarize)...`
+                  : 'Ask about ITC rules, HSN/SAC rates, return due dates, or uploaded notices...'
+              }
               rows={1}
-              disabled={loading}
+              disabled={loading || awaitingAttachSend}
             />
             <Button
               onClick={() => sendText(input)}
-              disabled={!input.trim() || loading}
+              disabled={
+                loading ||
+                awaitingAttachSend ||
+                attachedDoc?.status === 'error' ||
+                (!input.trim() && !attachedDoc)
+              }
               iconOnly
               aria-label="Send message"
             >
-              <Send size={18} strokeWidth={1.75} />
+              {awaitingAttachSend ? (
+                <Loader2 size={18} className={styles.spinIcon} />
+              ) : (
+                <Send size={18} strokeWidth={1.75} />
+              )}
             </Button>
           </div>
         </div>

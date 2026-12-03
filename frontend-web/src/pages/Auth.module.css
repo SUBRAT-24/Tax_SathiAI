@@ -190,14 +190,70 @@
   color: var(--accent);
   font-weight: 600;
   text-decoration: none;
+  transition: color 0.18s ease;
 }
 
 .authLink:hover {
   text-decoration: underline;
 }
 
+/* ─── Futuristic Statutory Auth Polish ─────── */
+.authContainer {
+  background:
+    radial-gradient(circle at 12% 14%, rgba(197, 180, 216, 0.26), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(230, 107, 78, 0.14), transparent 46%),
+    var(--paper);
+}
+
+[data-theme='dark'] .authContainer {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(132, 150, 216, 0.18), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(230, 107, 78, 0.12), transparent 50%),
+    var(--paper);
+}
+
+.authCard {
+  background: var(--ivory-card);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-floating);
+  border-radius: var(--radius-xl);
+  position: relative;
+  overflow: hidden;
+}
+
+.authCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #25243a, #e66b4e, #8496d8);
+}
+
+.authLogoIcon {
+  box-shadow: 0 8px 20px -6px rgba(37, 36, 58, 0.45);
+}
+
+.authBack {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.authBack:hover {
+  border-color: var(--accent);
+  transform: translateX(-2px);
+}
+
 @media (max-width: 768px) {
   .authCard {
     padding: var(--space-4);
+    border-radius: var(--radius-lg);
   }
 }

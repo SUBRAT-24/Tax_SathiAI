@@ -1,0 +1,72 @@
+.spotlightCard {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--ivory-card);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.spotlightCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(230, 107, 78, 0.14),
+    rgba(132, 150, 216, 0.1) 45%,
+    transparent 70%
+  );
+  z-index: 0;
+}
+
+[data-theme='dark'] .spotlightCard::before {
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(132, 150, 216, 0.2),
+    rgba(230, 107, 78, 0.08) 45%,
+    transparent 70%
+  );
+}
+
+.spotlightCard:hover {
+  border-color: rgba(132, 150, 216, 0.55);
+  box-shadow: var(--shadow-floating);
+}
+
+[data-theme='dark'] .spotlightCard:hover {
+  border-color: rgba(197, 180, 216, 0.45);
+}
+
+.spotlightCard:hover::before {
+  opacity: 1;
+}
+
+.spotlightInner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+}
+
+.magneticWrap {
+  display: inline-flex;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlightCard,
+  .magneticWrap {
+    transform: none !important;
+    transition: border-color 0.2s ease !important;
+  }
+}

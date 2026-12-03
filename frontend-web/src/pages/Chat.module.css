@@ -278,14 +278,14 @@
 
 .messageUser {
   align-self: flex-end;
-  background: var(--accent);
-  color: #FFFFFF;
+  background: #25243a;
+  color: #f4ede2;
   margin-left: auto;
   border-bottom-right-radius: 4px;
 }
 
 [data-theme="dark"] .messageUser {
-  color: #0D1F15;
+  color: #181728;
   font-weight: 500;
 }
 
@@ -666,6 +666,299 @@
   30% { opacity: 1; }
 }
 
+/* ─── Luxury AI Chat Workspace Polish ──────── */
+.historyPanel {
+  background: var(--ivory-card);
+  backdrop-filter: blur(16px);
+  border-right: 1px solid var(--glass-border);
+}
+
+.chatHeader {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.messageUser {
+  background: linear-gradient(135deg, #25243a 0%, #373556 100%);
+  color: #f4ede2;
+  box-shadow: 0 10px 24px -10px rgba(37, 36, 58, 0.45);
+}
+
+[data-theme='dark'] .messageUser {
+  background: linear-gradient(135deg, #e66b4e 0%, #d4573a 100%);
+  color: #181728;
+}
+
+.messageAssistant {
+  background: var(--ivory-card);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.citationChip {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--surface-subtle);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.citationChip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.followupChip {
+  background: var(--ivory-card);
+  border: 1px solid var(--glass-border);
+  transition: all 0.2s ease;
+}
+
+.followupChip:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.inputOuter {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--glass-border);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.inputOuterDrag {
+  background: var(--accent-soft);
+  border-top-color: var(--accent);
+}
+
+.messageAttachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: inherit;
+}
+
+[data-theme='dark'] .messageAttachment {
+  background: rgba(24, 23, 40, 0.12);
+  border-color: rgba(24, 23, 40, 0.22);
+}
+
+.messageAttachmentMeta {
+  opacity: 0.8;
+}
+
+.attachmentTray {
+  max-width: 860px;
+  margin: 0 auto 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dragHintBanner {
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--accent);
+  background: var(--surface);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.attachmentRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.attachmentChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.8rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.attachmentChipUploading {
+  border-color: var(--accent);
+  background: var(--surface-subtle);
+}
+
+.attachmentChipReady {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.attachmentChipError {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.attachmentName {
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachmentChipError .attachmentName {
+  color: var(--danger);
+}
+
+.attachmentMeta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.attachmentChipReady .attachmentMeta {
+  color: var(--accent);
+}
+
+.attachmentChipError .attachmentMeta {
+  color: var(--danger);
+  white-space: normal;
+}
+
+.attachmentOcrBadge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.attachmentRemoveBtn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.attachmentRemoveBtn:hover {
+  background: rgba(20, 19, 15, 0.08);
+  color: var(--ink);
+}
+
+.attachmentQuickActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.attachmentPromptChip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.attachmentPromptChip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.attachBtn {
+  height: 44px;
+  padding: 0 13px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.attachBtn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.attachBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.attachBtnActive {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.attachLabel {
+  line-height: 1;
+}
+
+.spinIcon {
+  animation: chatSpin 0.85s linear infinite;
+}
+
+@keyframes chatSpin {
+  to { transform: rotate(360deg); }
+}
+
+.textarea {
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 @media (max-width: 900px) {
   .chatShell {
     height: calc(100vh - 57px);
@@ -684,5 +977,18 @@
   .message,
   .messageAssistant {
     max-width: 96%;
+  }
+}
+
+@media (max-width: 640px) {
+  .attachBtn {
+    width: 44px;
+    padding: 0;
+  }
+  .attachLabel {
+    display: none;
+  }
+  .attachmentName {
+    max-width: 150px;
   }
 }

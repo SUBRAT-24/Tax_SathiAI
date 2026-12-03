@@ -198,6 +198,13 @@ export default function Dashboard() {
               <div className={styles.scoreBody}>
                 <div className={styles.gaugeWrap}>
                   <svg width="112" height="112" viewBox="0 0 112 112">
+                    <defs>
+                      <linearGradient id="scoreRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#E66B4E" />
+                        <stop offset="55%" stopColor="#E9BB54" />
+                        <stop offset="100%" stopColor="#8496D8" />
+                      </linearGradient>
+                    </defs>
                     <circle
                       cx="56"
                       cy="56"
@@ -211,7 +218,7 @@ export default function Dashboard() {
                       cy="56"
                       r={radius}
                       fill="none"
-                      stroke="var(--accent)"
+                      stroke="url(#scoreRingGrad)"
                       strokeWidth="9"
                       strokeLinecap="round"
                       strokeDasharray={circumference}
@@ -226,20 +233,26 @@ export default function Dashboard() {
                 </div>
 
                 <div className={styles.breakdownList}>
-                  {breakdownRows.map((row) => (
-                    <div key={row.label} className={styles.breakdownRow}>
-                      <div className={styles.breakdownTop}>
-                        <span>{row.label}</span>
-                        <span className="tabular">{row.val}/{row.max}</span>
+                  {breakdownRows.map((row, idx) => {
+                    const barPalette = ['#E66B4E', '#8496D8', '#E9BB54', '#C5B4D8'];
+                    return (
+                      <div key={row.label} className={styles.breakdownRow}>
+                        <div className={styles.breakdownTop}>
+                          <span>{row.label}</span>
+                          <span className="tabular">{row.val}/{row.max}</span>
+                        </div>
+                        <div className={styles.barTrack}>
+                          <div
+                            className={styles.barFill}
+                            style={{
+                              width: `${Math.min(100, (row.val / row.max) * 100)}%`,
+                              background: barPalette[idx % barPalette.length],
+                            }}
+                          />
+                        </div>
                       </div>
-                      <div className={styles.barTrack}>
-                        <div
-                          className={styles.barFill}
-                          style={{ width: `${Math.min(100, (row.val / row.max) * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 

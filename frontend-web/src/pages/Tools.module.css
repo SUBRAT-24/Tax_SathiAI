@@ -223,6 +223,52 @@
   font-weight: 600;
 }
 
+/* ─── Deterministic Engine Workbench Polish ── */
+.tabs {
+  background: var(--ivory-card);
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  gap: 6px;
+}
+
+.tab {
+  border-radius: var(--radius-md);
+  border-bottom: none;
+  padding: 9px 14px;
+}
+
+.tabActive {
+  background: #25243a;
+  color: #f4ede2;
+  border-bottom: none;
+  box-shadow: 0 6px 16px -6px rgba(37, 36, 58, 0.4);
+}
+
+[data-theme='dark'] .tabActive {
+  background: #8496d8;
+  color: #181728;
+}
+
+.card {
+  background: var(--ivory-card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+}
+
+.dateCard {
+  background: var(--ivory-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.dateCard:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
 @media (max-width: 900px) {
   .splitGrid,
   .row2 {

@@ -7,6 +7,7 @@ import {
   Area,
   BarChart,
   Bar,
+  Cell,
   XAxis,
   YAxis,
   Tooltip,
@@ -26,6 +27,8 @@ import { adminApi } from '../../utils/api';
 import { Card, Skeleton } from '../../components/ui';
 import { pageVariants } from '../../animations/variants';
 import styles from './Admin.module.css';
+
+const CHART_COLORS = ['#E66B4E', '#8496D8', '#E9BB54', '#C5B4D8', '#25243A', '#A6B7A0'];
 
 export default function AdminDashboard() {
   const [overview, setOverview] = useState<any>(null);
@@ -160,6 +163,12 @@ export default function AdminDashboard() {
             <div style={{ width: '100%', height: 240 }}>
               <ResponsiveContainer>
                 <AreaChart data={dailyVolume}>
+                  <defs>
+                    <linearGradient id="queryAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#8496D8" stopOpacity={0.42} />
+                      <stop offset="95%" stopColor="#C5B4D8" stopOpacity={0.04} />
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--rule)" />
                   <XAxis dataKey="date" stroke="var(--muted)" fontSize={11} />
                   <YAxis stroke="var(--muted)" fontSize={11} allowDecimals={false} />
@@ -174,9 +183,9 @@ export default function AdminDashboard() {
                   <Area
                     type="monotone"
                     dataKey="count"
-                    stroke="var(--accent)"
-                    fill="var(--accent-soft)"
-                    strokeWidth={2}
+                    stroke="#8496D8"
+                    fill="url(#queryAreaGrad)"
+                    strokeWidth={2.5}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -205,7 +214,11 @@ export default function AdminDashboard() {
                       color: 'var(--ink)',
                     }}
                   />
-                  <Bar dataKey="count" fill="var(--accent)" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="count" radius={[0, 6, 6, 0]}>
+                    {intentDist.slice(0, 6).map((_: unknown, idx: number) => (
+                      <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                    ))}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>

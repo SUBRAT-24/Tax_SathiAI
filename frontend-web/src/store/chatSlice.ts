@@ -14,10 +14,18 @@ export interface Source {
   text_preview?: string;
 }
 
+export interface AttachedDocumentMeta {
+  id?: number;
+  filename: string;
+  chunks_count?: number;
+  ocr_used?: boolean;
+}
+
 export interface ChatMessageItem {
   id: number;
   role: 'user' | 'assistant';
   content: string;
+  attachment?: AttachedDocumentMeta;
   sources?: Source[];
   confidence_score?: number;
   intent_tag?: string;
@@ -143,11 +151,19 @@ const chatSlice = createSlice({
     setCurrentSession: (state, action: PayloadAction<number | null>) => {
       state.currentSessionId = action.payload;
     },
-    addUserMessage: (state, action: PayloadAction<string>) => {
+    addUserMessage: (
+      state,
+      action: PayloadAction<string | { content: string; attachment?: AttachedDocumentMeta }>
+    ) => {
+      const payload =
+        typeof action.payload === 'string'
+          ? { content: action.payload }
+          : action.payload;
       state.messages.push({
         id: Date.now(),
         role: 'user',
-        content: action.payload,
+        content: payload.content,
+        attachment: payload.attachment,
         timestamp: new Date().toISOString(),
       });
     },

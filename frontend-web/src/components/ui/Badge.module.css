@@ -16,41 +16,41 @@
 }
 
 .success {
-  background: #D1FAE5;
-  color: #065F46;
+  background: rgba(166, 183, 160, 0.26);
+  color: #242321;
 }
 
 [data-theme="dark"] .success {
-  background: #064E3B;
-  color: #6EE7B7;
+  background: rgba(166, 183, 160, 0.2);
+  color: #A6B7A0;
 }
 
 .warning {
-  background: #FED7AA;
-  color: #92400E;
+  background: rgba(233, 187, 84, 0.26);
+  color: #242321;
 }
 
 [data-theme="dark"] .warning {
-  background: #78350F;
-  color: #FED7AA;
+  background: rgba(233, 187, 84, 0.22);
+  color: #E9BB54;
 }
 
 .danger {
-  background: #FEE2E2;
-  color: #991B1B;
+  background: rgba(230, 107, 78, 0.22);
+  color: #7D2715;
 }
 
 [data-theme="dark"] .danger {
-  background: #7F1D1D;
-  color: #FCA5A5;
+  background: rgba(230, 107, 78, 0.22);
+  color: #F4A896;
 }
 
 .info {
-  background: #DBEAFE;
-  color: #1E40AF;
+  background: rgba(132, 150, 216, 0.24);
+  color: #25243A;
 }
 
 [data-theme="dark"] .info {
-  background: #1E3A8A;
-  color: #93C5FD;
+  background: rgba(132, 150, 216, 0.22);
+  color: #C5B4D8;
 }

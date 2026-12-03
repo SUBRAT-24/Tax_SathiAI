@@ -1,17 +1,32 @@
 <!doctype html>
 <html lang="en">
-
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="TaxSathi AI — India's citation-grounded statutory GST & tax compliance assistant, Rule 42 ITC engine, HSN/SAC finder, and return deadline workspace." />
-  <title>TaxSathi AI — Grounded Indian GST &amp; Tax Compliance</title>
-</head>
-
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
-</body>
-
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#25243A" />
+    <title>TaxSathi AI — Statutory GST Intelligence Platform</title>
+    <meta
+      name="description"
+      content="Grounded Indian GST intelligence powered by hybrid CBIC retrieval, citation verification, 1,954 HSN/SAC codes, and 6 deterministic tax calculation engines."
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('taxsathi_theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

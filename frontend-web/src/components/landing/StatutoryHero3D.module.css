@@ -1,0 +1,206 @@
+.hero3dShell {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: radial-gradient(circle at 25% 20%, #343256 0%, #25243a 52%, #171626 100%);
+  border: 1px solid rgba(197, 180, 216, 0.28);
+  box-shadow:
+    0 32px 80px -24px rgba(24, 23, 40, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.canvasMount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hudTop {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hudPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(24, 23, 40, 0.76);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(197, 180, 216, 0.3);
+  color: #f4ede2;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  pointer-events: auto;
+}
+
+.liveBeacon {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e66b4e;
+  box-shadow: 0 0 12px #e66b4e;
+  animation: beaconPulse 2s ease-in-out infinite;
+}
+
+@keyframes beaconPulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.hudBottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stageTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stageBtn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(24, 23, 40, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(197, 180, 216, 0.16);
+  color: rgba(244, 237, 226, 0.8);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.stageBtn:hover {
+  border-color: rgba(132, 150, 216, 0.6);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.stageBtnActive {
+  background: rgba(132, 150, 216, 0.26);
+  border-color: #8496d8;
+  color: #f4ede2;
+  box-shadow: 0 10px 24px -8px rgba(132, 150, 216, 0.36);
+}
+
+.stageIndex {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: #e9bb54;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.stageLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.telemetryBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(20, 19, 34, 0.86);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(197, 180, 216, 0.24);
+  color: #f4ede2;
+  font-size: 0.8rem;
+}
+
+.telemetryMetric {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #c5b4d8;
+  white-space: nowrap;
+}
+
+.fallbackScene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  gap: 16px;
+}
+
+.fallbackNodes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.fallbackNodeCard {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(37, 36, 58, 0.72);
+  border: 1px solid rgba(132, 150, 216, 0.4);
+  color: #f4ede2;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+@media (max-width: 900px) {
+  .hero3dShell {
+    height: 460px;
+  }
+  .stageTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .hero3dShell {
+    height: 430px;
+  }
+  .hudPillMetricHide {
+    display: none;
+  }
+  .telemetryBar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveBeacon {
+    animation: none;
+  }
+}
